@@ -12,107 +12,187 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
-DROP TABLE IF EXISTS LINEITEM;
-DROP TABLE IF EXISTS ORDERS;
-DROP TABLE IF EXISTS CUSTOMER;
-DROP TABLE IF EXISTS PARTSUPP;
-DROP TABLE IF EXISTS SUPPLIER;
-DROP TABLE IF EXISTS PART;
-DROP TABLE IF EXISTS NATION;
-DROP TABLE IF EXISTS REGION;
+DROP TABLE IF EXISTS lineitem;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS customer;
+DROP TABLE IF EXISTS partsupp;
+DROP TABLE IF EXISTS supplier;
+DROP TABLE IF EXISTS part;
+DROP TABLE IF EXISTS nation;
+DROP TABLE IF EXISTS region;
 
-
-CREATE TABLE REGION  (
-    R_REGIONKEY  BIGINT NOT NULL UNIQUE PRIMARY KEY,
-    R_NAME       CHAR(25) NOT NULL,
-    R_COMMENT    VARCHAR(152) NOT NULL,
+CREATE TABLE region  (
+  r_regionkey  BIGINT PRIMARY KEY,
+  r_name       CHAR(25),
+  r_comment    VARCHAR(152)
 );
 
-CREATE TABLE NATION  (
-    N_NATIONKEY  BIGINT NOT NULL UNIQUE PRIMARY KEY,
-    N_NAME       CHAR(25) NOT NULL,
-    N_REGIONKEY  BIGINT NOT NULL,
-    N_COMMENT    VARCHAR(152) NOT NULL,
+CREATE TABLE nation  (
+  n_nationkey  BIGINT PRIMARY KEY,
+  n_name       CHAR(25),
+  n_regionkey  BIGINT,
+  n_comment    VARCHAR(152)
 );
 
-CREATE TABLE PART  (
-    P_PARTKEY     BIGINT NOT NULL UNIQUE PRIMARY KEY,
-    P_NAME        VARCHAR(55) NOT NULL,
-    P_MFGR        BIGINT NOT NULL,
-    P_BRAND       BIGINT NOT NULL,
-    P_TYPE        BIGINT NOT NULL,
-    P_SIZE        BIGINT NOT NULL,
-    P_CONTAINER   BIGINT NOT NULL,
-    P_RETAILPRICE DOUBLE NOT NULL,
-    P_COMMENT     VARCHAR(23) NOT NULL,
+CREATE TABLE part  (
+  p_partkey     BIGINT PRIMARY KEY,
+  p_name        VARCHAR(55),
+  p_mfgr        CHAR(25),
+  p_brand       CHAR(10),
+  p_type        VARCHAR(25),
+  p_size        BIGINT,
+  p_container   CHAR(10),
+  p_retailprice DOUBLE,
+  p_comment     VARCHAR(23)
 );
 
-CREATE TABLE SUPPLIER (
-    S_SUPPKEY     BIGINT NOT NULL UNIQUE PRIMARY KEY,
-    S_NAME        CHAR(25) NOT NULL,
-    S_ADDRESS     VARCHAR(40) NOT NULL,
-    S_NATIONKEY   BIGINT NOT NULL,
-    S_PHONE       CHAR(15) NOT NULL,
-    S_ACCTBAL     DOUBLE NOT NULL,
-    S_COMMENT     VARCHAR(101) NOT NULL,
+CREATE TABLE supplier (
+  s_suppkey   BIGINT PRIMARY KEY,
+  s_name      CHAR(25),
+  s_address   VARCHAR(40),
+  s_nationkey BIGINT,
+  s_phone     CHAR(15),
+  s_acctbal   DOUBLE,
+  s_comment   VARCHAR(101)
 );
 
-CREATE TABLE PARTSUPP (
-    PS_PARTKEY     BIGINT NOT NULL,
-    PS_SUPPKEY     BIGINT NOT NULL,
-    PS_AVAILQTY    DOUBLE NOT NULL,
-    PS_SUPPLYCOST  DOUBLE  NOT NULL,
-    PS_COMMENT     VARCHAR(199) NOT NULL,
-    CONSTRAINT PS_PARTSUPPKEY UNIQUE(PS_PARTKEY, PS_SUPPKEY)
+CREATE TABLE partsupp (
+  ps_partkey     BIGINT,
+  ps_suppkey     BIGINT,
+  ps_availqty    BIGINT,
+  ps_supplycost  DOUBLE,
+  ps_comment     VARCHAR(199),
+  UNIQUE(ps_partkey, ps_suppkey)
 );
 
-CREATE TABLE CUSTOMER (
-    C_CUSTKEY     BIGINT NOT NULL UNIQUE PRIMARY KEY,
-    C_NAME        VARCHAR(25) NOT NULL,
-    C_ADDRESS     VARCHAR(40) NOT NULL,
-    C_NATIONKEY   BIGINT NOT NULL,
-    C_PHONE       CHAR(15) NOT NULL,
-    C_ACCTBAL     DOUBLE NOT NULL,
-    C_MKTSEGMENT  BIGINT NOT NULL,
-    C_COMMENT     VARCHAR(117) NOT NULL,
+CREATE TABLE customer (
+  c_custkey    BIGINT PRIMARY KEY,
+  c_name       VARCHAR(25),
+  c_address    VARCHAR(40),
+  c_nationkey  BIGINT,
+  c_phone      CHAR(15),
+  c_acctbal    DOUBLE,
+  c_mktsegment CHAR(10),
+  c_comment    VARCHAR(117)
 );
 
-CREATE TABLE ORDERS  (
-    O_ORDERKEY       BIGINT NOT NULL UNIQUE PRIMARY KEY,
-    O_CUSTKEY        BIGINT NOT NULL,
-    O_ORDERSTATUS    BIGINT NOT NULL,
-    O_TOTALPRICE     DOUBLE NOT NULL,
-    O_ORDERDATE      BIGINT NOT NULL,
-    O_ORDERPRIORITY  BIGINT NOT NULL,
-    O_CLERK          BIGINT NOT NULL,
-    O_SHIPPRIORITY   BIGINT NOT NULL,
-    O_COMMENT        VARCHAR(79) NOT NULL,
+CREATE TABLE orders  (
+  o_orderkey      BIGINT PRIMARY KEY,
+  o_custkey       BIGINT,
+  o_orderstatus   CHAR(1),
+  o_totalprice    DOUBLE,
+  o_orderdate     DATE,
+  o_orderpriority CHAR(15),
+  o_clerk         CHAR(15),
+  o_shippriority  BIGINT,
+  o_comment       VARCHAR(79)
 );
 
-CREATE TABLE LINEITEM (
-    L_ORDERKEY    BIGINT NOT NULL,
-    L_PARTKEY     BIGINT NOT NULL,
-    L_SUPPKEY     BIGINT NOT NULL,
-    L_LINENUMBER  BIGINT NOT NULL,
-    L_QUANTITY    DOUBLE NOT NULL,
-    L_EXTENDEDPRICE  DOUBLE NOT NULL,
-    L_DISCOUNT    DOUBLE NOT NULL,
-    L_TAX         DOUBLE NOT NULL,
-    L_RETURNFLAG  BIGINT NOT NULL,
-    L_LINESTATUS  BIGINT NOT NULL,
-    L_SHIPDATE    BIGINT NOT NULL,
-    L_COMMITDATE  BIGINT NOT NULL,
-    L_RECEIPTDATE BIGINT NOT NULL,
-    L_SHIPINSTRUCT BIGINT NOT NULL,
-    L_SHIPMODE     BIGINT NOT NULL,
-    L_COMMENT      VARCHAR(44) NOT NULL,
+CREATE TABLE lineitem (
+  l_orderkey      BIGINT,
+  l_partkey       BIGINT,
+  l_suppkey       BIGINT,
+  l_linenumber    BIGINT,
+  l_quantity      DOUBLE,
+  l_extendedprice DOUBLE,
+  l_discount      DOUBLE,
+  l_tax           DOUBLE,
+  l_returnflag    CHAR(1),
+  l_linestatus    CHAR(1),
+  l_shipdate      DATE,
+  l_commitdate    DATE,
+  l_receiptdate   DATE,
+  l_shipinstruct  CHAR(25),
+  l_shipmode      CHAR(10),
+  l_comment       VARCHAR(44)
 );
 
-COPY lineitem FROM 'dbgen/s1/lineitem.tbl' WITH (HEADER false, DELIMITER '|');
-COPY orders FROM 'dbgen/s1/orders.tbl' WITH (HEADER false, DELIMITER '|');
-COPY supplier FROM 'dbgen/s1/supplier.tbl' WITH (HEADER false, DELIMITER '|');
-COPY part FROM 'dbgen/s1/part.tbl' WITH (HEADER false, DELIMITER '|');
-COPY customer FROM 'dbgen/s1/customer.tbl' WITH (HEADER false, DELIMITER '|');
-COPY partsupp FROM 'dbgen/s1/partsupp.tbl' WITH (HEADER false, DELIMITER '|');
-COPY nation FROM 'dbgen/s1/nation.tbl' WITH (HEADER false, DELIMITER '|');
-COPY region FROM 'dbgen/s1/region.tbl' WITH (HEADER false, DELIMITER '|');
+COPY orders
+FROM '/mydata/tpch-tool/TPC-H/data/orders.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  DATEFORMAT '%Y-%m-%d',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
+
+COPY lineitem
+FROM '/mydata/tpch-tool/TPC-H/data/lineitem.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  DATEFORMAT '%Y-%m-%d',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
+
+COPY supplier
+FROM '/mydata/tpch-tool/TPC-H/data/supplier.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
+
+COPY part
+FROM '/mydata/tpch-tool/TPC-H/data/part.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
+
+COPY customer
+FROM '/mydata/tpch-tool/TPC-H/data/customer.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
+
+COPY partsupp
+FROM '/mydata/tpch-tool/TPC-H/data/partsupp.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
+
+COPY nation
+FROM '/mydata/tpch-tool/TPC-H/data/nation.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
+
+COPY region
+FROM '/mydata/tpch-tool/TPC-H/data/region.tbl'
+WITH (
+  HEADER false,
+  DELIMITER '|',
+  QUOTE '',
+  ESCAPE '',
+  NULL_PADDING true,
+  SAMPLE_SIZE -1
+);
