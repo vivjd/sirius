@@ -108,7 +108,7 @@ CREATE TABLE lineitem (
 );
 
 COPY orders
-FROM '/mydata/tpch-tool/TPC-H/data/orders.tbl'
+FROM '../TPC-H/data/orders.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
@@ -120,7 +120,7 @@ WITH (
 );
 
 COPY lineitem
-FROM '/mydata/tpch-tool/TPC-H/data/lineitem.tbl'
+FROM '../TPC-H/data/lineitem.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
@@ -132,7 +132,7 @@ WITH (
 );
 
 COPY supplier
-FROM '/mydata/tpch-tool/TPC-H/data/supplier.tbl'
+FROM '../TPC-H/data/supplier.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
@@ -143,7 +143,7 @@ WITH (
 );
 
 COPY part
-FROM '/mydata/tpch-tool/TPC-H/data/part.tbl'
+FROM '../TPC-H/data/part.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
@@ -154,7 +154,7 @@ WITH (
 );
 
 COPY customer
-FROM '/mydata/tpch-tool/TPC-H/data/customer.tbl'
+FROM '../TPC-H/data/customer.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
@@ -165,7 +165,7 @@ WITH (
 );
 
 COPY partsupp
-FROM '/mydata/tpch-tool/TPC-H/data/partsupp.tbl'
+FROM '../TPC-H/data/partsupp.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
@@ -176,7 +176,7 @@ WITH (
 );
 
 COPY nation
-FROM '/mydata/tpch-tool/TPC-H/data/nation.tbl'
+FROM '../TPC-H/data/nation.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
@@ -187,7 +187,7 @@ WITH (
 );
 
 COPY region
-FROM '/mydata/tpch-tool/TPC-H/data/region.tbl'
+FROM '../TPC-H/data/region.tbl'
 WITH (
   HEADER false,
   DELIMITER '|',
