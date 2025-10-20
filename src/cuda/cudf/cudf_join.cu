@@ -111,7 +111,7 @@ void cudf_hash_inner_join(vector<shared_ptr<GPUColumn>>& probe_keys, vector<shar
         count[0] = result_count;
     }
 
-    STOP_TIMER();
+    RECORD_KERNEL_TIMER("CUDF Inner Join");
     SIRIUS_LOG_DEBUG("CUDF Inner join result count: {}", count[0]);
 }
 
@@ -222,7 +222,7 @@ void cudf_mixed_or_conditional_inner_join(vector<shared_ptr<GPUColumn>>& probe_c
     count = gpuBufferManager->customCudaHostAlloc<uint64_t>(1);
     count[0] = result_count;
 
-    STOP_TIMER();
+    RECORD_KERNEL_TIMER("CUDF Mixed Join");
     SIRIUS_LOG_DEBUG("CUDF Mixed join result count: {}", count[0]);
 }
 

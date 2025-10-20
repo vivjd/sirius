@@ -22,6 +22,7 @@
 #include "gpu_buffer_manager.hpp"
 #include "gpu_materialize.hpp"
 #include "log/logging.hpp"
+#include "helper/common.h"
 
 namespace duckdb {
 
@@ -572,7 +573,11 @@ GPUPhysicalHashJoin::Execute(GPUIntermediateRelation &input_relation, GPUInterme
 	}
 	auto end = std::chrono::high_resolution_clock::now();
 	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-	SIRIUS_LOG_DEBUG("Hash Join Execute time: {:.2f} ms", duration.count()/1000.0);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Hash Join Execute time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
 
     return OperatorResultType::FINISHED;
 };

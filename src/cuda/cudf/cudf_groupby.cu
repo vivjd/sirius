@@ -283,7 +283,7 @@ void cudf_groupby(vector<shared_ptr<GPUColumn>>& keys, vector<shared_ptr<GPUColu
       }
   }
 
-  STOP_TIMER();
+  RECORD_KERNEL_TIMER("CUDF GroupBy");
   SIRIUS_LOG_DEBUG("CUDF Groupby result count: {}", keys[0]->column_length);
 }
 

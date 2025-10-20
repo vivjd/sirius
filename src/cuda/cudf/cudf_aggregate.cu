@@ -201,7 +201,7 @@ void cudf_aggregate(vector<shared_ptr<GPUColumn>>& column, uint64_t num_aggregat
         }
     }
 
-    STOP_TIMER();
+    RECORD_KERNEL_TIMER("CUDF Aggregate");
 
 }
 

@@ -229,6 +229,8 @@ void SiriusExtension::GPUProcessingFunction(ClientContext &context, TableFunctio
 	}
 
 	if (!data.res) {
+		// Reset timing accumulator for this query
+		GPUTimingAccumulator::GetInstance().reset();
 		auto start = std::chrono::high_resolution_clock::now();
 		if (!buffer_is_initialized) {
 			printf("\033[1;31m"); printf("GPUBufferManager not initialized, please call gpu_buffer_init first\n"); printf("\033[0m");
@@ -247,6 +249,30 @@ void SiriusExtension::GPUProcessingFunction(ClientContext &context, TableFunctio
 		auto end = std::chrono::high_resolution_clock::now();
 		auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
 		SIRIUS_LOG_INFO("Execute query time: {:.2f} ms", duration.count()/1000.0);
+		
+		// Write actual accumulated timing data to JSON file for SiriusBackend
+		try {
+			auto& timing = GPUTimingAccumulator::GetInstance();
+			double total_ms = duration.count() / 1000.0;
+			double measured_transfer = timing.get_transfer_time();
+			double measured_kernel = timing.get_kernel_time();
+			// Compiler time is whatever's left after subtracting measured times
+			double compiler_ms = std::max(0.0, total_ms - measured_transfer - measured_kernel);
+			
+			std::ofstream timing_file("/mydata/GPUDB_Profiler/tmp/sirius.json");
+			if (timing_file.is_open()) {
+				timing_file << "{\n";
+				timing_file << "  \"compiler\": " << compiler_ms << ",\n";
+				timing_file << "  \"transfer\": " << measured_transfer << ",\n";
+				timing_file << "  \"kernel\": " << measured_kernel << "\n";
+				timing_file << "}\n";
+				timing_file.close();
+				SIRIUS_LOG_DEBUG("Wrote actual timing data to sirius.json: total={:.2f}ms, compiler={:.2f}ms, transfer={:.2f}ms, kernel={:.2f}ms", 
+					total_ms, compiler_ms, measured_transfer, measured_kernel);
+			}
+		} catch (const std::exception& e) {
+			SIRIUS_LOG_WARN("Failed to write timing file: {}", e.what());
+		}
 	}
 
 	auto result_chunk = data.res->Fetch();
@@ -342,6 +368,8 @@ void SiriusExtension::GPUProcessingSubstraitFunction(ClientContext &context, Tab
 		return;
 	}
 	if (!data.res) {
+		// Reset timing accumulator for this query
+		GPUTimingAccumulator::GetInstance().reset();
 		auto start = std::chrono::high_resolution_clock::now();
 		if (!buffer_is_initialized) {
 			printf("\033[1;31m"); printf("GPUBufferManager not initialized, please call gpu_buffer_init first\n"); printf("\033[0m");
@@ -366,6 +394,30 @@ void SiriusExtension::GPUProcessingSubstraitFunction(ClientContext &context, Tab
 		auto end = std::chrono::high_resolution_clock::now();
 		auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
 		SIRIUS_LOG_INFO("GPU Execute query time: {:.2f} ms", duration.count()/1000.0);
+		
+		// Write actual accumulated timing data to JSON file for SiriusBackend
+		try {
+			auto& timing = GPUTimingAccumulator::GetInstance();
+			double total_ms = duration.count() / 1000.0;
+			double measured_transfer = timing.get_transfer_time();
+			double measured_kernel = timing.get_kernel_time();
+			// Compiler time is whatever's left after subtracting measured times
+			double compiler_ms = std::max(0.0, total_ms - measured_transfer - measured_kernel);
+			
+			std::ofstream timing_file("/mydata/GPUDB_Profiler/tmp/sirius.json");
+			if (timing_file.is_open()) {
+				timing_file << "{\n";
+				timing_file << "  \"compiler\": " << compiler_ms << ",\n";
+				timing_file << "  \"transfer\": " << measured_transfer << ",\n";
+				timing_file << "  \"kernel\": " << measured_kernel << "\n";
+				timing_file << "}\n";
+				timing_file.close();
+				SIRIUS_LOG_DEBUG("Wrote actual timing data to sirius.json: total={:.2f}ms, compiler={:.2f}ms, transfer={:.2f}ms, kernel={:.2f}ms", 
+					total_ms, compiler_ms, measured_transfer, measured_kernel);
+			}
+		} catch (const std::exception& e) {
+			SIRIUS_LOG_WARN("Failed to write timing file: {}", e.what());
+		}
 	}
 
 	auto result_chunk = data.res->Fetch();

@@ -84,12 +84,16 @@ void callCudaMemcpyHostToDevice(T* dest, T* src, size_t size, int gpu) {
         SIRIUS_LOG_DEBUG("Input size is 0");
         return;
     }
+    SETUP_TIMING();
+    START_TIMER();
     SIRIUS_LOG_DEBUG("Send data to GPU");
     cudaSetDevice(gpu);
+    SIRIUS_LOG_DEBUG("Transferred bytes: {}", size * sizeof(T));
     gpuErrchk(cudaMemcpy(dest, src, size * sizeof(T), cudaMemcpyHostToDevice));
     gpuErrchk(cudaDeviceSynchronize());
     cudaSetDevice(0);
     SIRIUS_LOG_DEBUG("Done sending data to GPU");
+    RECORD_TRANSFER_TIMER("MemcpyHostToDevice");
 }
 
 template <typename T> 
@@ -115,7 +119,7 @@ void callCudaMemcpyDeviceToHost(T* dest, T* src, size_t size, int gpu) {
     gpuErrchk(cudaDeviceSynchronize());
     cudaSetDevice(0);
     SIRIUS_LOG_DEBUG("Done sending data to CPU");
-    STOP_TIMER();
+    RECORD_TRANSFER_TIMER("MemcpyDeviceToHost");
 }
 
 template <typename T> 
@@ -141,7 +145,7 @@ void callCudaMemcpyDeviceToDevice(T* dest, T* src, size_t size, int gpu) {
     gpuErrchk(cudaDeviceSynchronize());
     cudaSetDevice(0);
     SIRIUS_LOG_DEBUG("Done sending data to GPU");
-    STOP_TIMER();
+    RECORD_TRANSFER_TIMER("MemcpyDeviceToDevice");
 }
 
 void callCudaMemset(void* ptr, int value, size_t size, int gpu) {
@@ -159,7 +163,7 @@ void callCudaMemset(void* ptr, int value, size_t size, int gpu) {
     gpuErrchk(cudaDeviceSynchronize());
     cudaSetDevice(0);
     SIRIUS_LOG_DEBUG("Done setting memory on GPU");
-    STOP_TIMER();
+    RECORD_TRANSFER_TIMER("CudaMemset");
 }
 
 } // namespace duckdb

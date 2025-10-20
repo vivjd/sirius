@@ -28,6 +28,7 @@
 #include <thrust/device_vector.h>
 #include <chrono>
 #include <stdexcept>
+#include "helper/common.h"
 #include <assert.h>
 #include <limits>
 #include "gpu_buffer_manager.hpp"
@@ -112,6 +113,24 @@ inline void gpuAssert(cudaError_t code, const char *file, int line, bool abort=t
     float elapsedTime = 0; \
     cudaEventElapsedTime(&elapsedTime, start, stop); \
     SIRIUS_LOG_DEBUG("{} : {}", timer_name, elapsedTime); \
+}
+
+#define RECORD_KERNEL_TIMER(timer_name) { \
+    cudaEventRecord(stop, 0); \
+    cudaEventSynchronize(stop); \
+    float elapsedTime = 0; \
+    cudaEventElapsedTime(&elapsedTime, start, stop); \
+    SIRIUS_LOG_DEBUG("{} : {}", timer_name, elapsedTime); \
+    GPUTimingAccumulator::GetInstance().add_kernel_time(elapsedTime); \
+}
+
+#define RECORD_TRANSFER_TIMER(timer_name) { \
+    cudaEventRecord(stop, 0); \
+    cudaEventSynchronize(stop); \
+    float elapsedTime = 0; \
+    cudaEventElapsedTime(&elapsedTime, start, stop); \
+    SIRIUS_LOG_DEBUG("{} : {}", timer_name, elapsedTime); \
+    GPUTimingAccumulator::GetInstance().add_transfer_time(elapsedTime); \
 }
 
 #define BLOCK_THREADS 128
