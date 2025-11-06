@@ -27,6 +27,7 @@
 #include "gpu_columns.hpp"
 #include "gpu_materialize.hpp"
 #include "utils.hpp"
+#include "helper/common.h"
 #include "log/logging.hpp"
 
 namespace duckdb {
@@ -867,7 +868,12 @@ GPUPhysicalTableScan::GetDataDuckDBOpt(ExecutionContext &exec_context) {
 
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-    SIRIUS_LOG_DEBUG("Reading data and converting data from duckdb time: {:.2f} ms", duration.count()/1000.0);
+    float duration_ms = duration.count()/1000.0;
+    SIRIUS_LOG_DEBUG("Reading data and converting data from duckdb time: {:.2f} ms", duration_ms);
+    
+    // Add to transfer time (data loading from DuckDB to GPU)
+    GPUTimingAccumulator::GetInstance().add_transfer_time(duration_ms);
+    
     return SourceResultType::FINISHED;
   } else {
     throw NotImplementedException("Table in-out function not supported");
@@ -1569,7 +1575,12 @@ GPUPhysicalTableScan::GetData(GPUIntermediateRelation &output_relation) const {
     //measure time
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-    SIRIUS_LOG_DEBUG("Table Scan time: {:.2f} ms", duration.count()/1000.0);
+    float duration_ms = duration.count()/1000.0;
+    SIRIUS_LOG_DEBUG("Table Scan time: {:.2f} ms", duration_ms);
+    
+    // Add to kernel time (high-level GPU operator execution)
+    GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
+    
     return SourceResultType::FINISHED;
 }
 

@@ -27,6 +27,7 @@
 #include "gpu_pipeline.hpp"
 #include "gpu_meta_pipeline.hpp"
 #include "gpu_physical_cte.hpp"
+#include "helper/common.h"
 #include "log/logging.hpp"
 
 namespace duckdb {
@@ -90,6 +91,8 @@ SinkResultType GPUPhysicalCTE::Sink(GPUIntermediateRelation &input_relation) con
 	// lstate.lhs_data.Append(lstate.append_state, chunk);
 
 	// return SinkResultType::NEED_MORE_INPUT;
+	auto start = std::chrono::high_resolution_clock::now();
+	
 	SIRIUS_LOG_DEBUG("Sinking data into CTE");
 	GPUBufferManager* gpuBufferManager = &(GPUBufferManager::GetInstance());
 	for (int col_idx = 0; col_idx < input_relation.columns.size(); col_idx++) {
@@ -103,6 +106,15 @@ SinkResultType GPUPhysicalCTE::Sink(GPUIntermediateRelation &input_relation) con
 			gpuBufferManager->lockAllocation(working_table_gpu->columns[col_idx]->data_wrapper.offset, 0);
 		}
 	}
+	
+	auto end = std::chrono::high_resolution_clock::now();
+	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("CTE Sink time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
+	
     return SinkResultType::FINISHED;
 }
 

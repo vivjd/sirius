@@ -24,6 +24,7 @@
 #include "duckdb/execution/operator/join/physical_right_delim_join.hpp"
 #include "operator/gpu_physical_dummy_scan.hpp"
 #include "operator/gpu_physical_column_data_scan.hpp"
+#include "helper/common.h"
 #include "log/logging.hpp"
 
 namespace duckdb {
@@ -123,6 +124,8 @@ GPUPhysicalRightDelimJoin::Sink(GPUIntermediateRelation &input_relation) const {
 
 	// OperatorSinkInput join_sink_input {*join->sink_state, *lstate.join_state, input.interrupt_state};
 	// join->Sink(context, input_relation, join_sink_input);
+	auto start = std::chrono::high_resolution_clock::now();
+	
 	SIRIUS_LOG_DEBUG("Sinking input relation to join");
 	join->Sink(input_relation);
 
@@ -130,6 +133,14 @@ GPUPhysicalRightDelimJoin::Sink(GPUIntermediateRelation &input_relation) const {
 	// distinct->Sink(context, input_relation, distinct_sink_input);
 	SIRIUS_LOG_DEBUG("Sinking input relation to distinct group by");
 	distinct->Sink(input_relation);
+
+	auto end = std::chrono::high_resolution_clock::now();
+	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Right Delim Join Sink time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
 
 	return SinkResultType::FINISHED;
 }
@@ -142,6 +153,8 @@ SinkResultType
 GPUPhysicalLeftDelimJoin::Sink(GPUIntermediateRelation &input_relation) const {
 	// auto &lstate = input.local_state.Cast<GPULeftDelimJoinLocalState>();
 	// lstate.lhs_data.Append(lstate.append_state, chunk);
+	auto start = std::chrono::high_resolution_clock::now();
+	
 	auto &cached_chunk_scan = join->children[0]->Cast<GPUPhysicalColumnDataScan>();
 	// cached_chunk_scan.intermediate_relation = &input_relation;
 	// OperatorSinkInput distinct_sink_input {*distinct->sink_state, *lstate.distinct_state, input.interrupt_state};
@@ -155,6 +168,15 @@ GPUPhysicalLeftDelimJoin::Sink(GPUIntermediateRelation &input_relation) const {
 	}
 
 	distinct->Sink(input_relation);
+	
+	auto end = std::chrono::high_resolution_clock::now();
+	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Left Delim Join Sink time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
+	
 	return SinkResultType::FINISHED;
 }
 

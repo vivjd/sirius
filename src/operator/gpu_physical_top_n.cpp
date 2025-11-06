@@ -24,6 +24,7 @@
 #include "gpu_physical_order.hpp"
 #include "gpu_materialize.hpp"
 #include "gpu_buffer_manager.hpp"
+#include "helper/common.h"
 #include "log/logging.hpp"
 #include "utils.hpp"
 
@@ -115,7 +116,12 @@ SinkResultType GPUPhysicalTopN::Sink(GPUIntermediateRelation& input_relation) co
 	// return SinkResultType::NEED_MORE_INPUT;
 	auto end = std::chrono::high_resolution_clock::now();
 	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-	SIRIUS_LOG_DEBUG("Top N Sink time: {:.2f} ms", duration.count()/1000.0);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Top N Sink time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
+	
 	return SinkResultType::FINISHED;
 }
 
@@ -213,7 +219,12 @@ SourceResultType GPUPhysicalTopN::GetData(GPUIntermediateRelation& output_relati
 	// return chunk.size() == 0 ? SourceResultType::FINISHED : SourceResultType::HAVE_MORE_OUTPUT;
 	auto end = std::chrono::high_resolution_clock::now();
 	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-	SIRIUS_LOG_DEBUG("Top N GetData time: {:.2f} ms", duration.count()/1000.0);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Top N GetData time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
+	
 	return SourceResultType::FINISHED;
 }
 

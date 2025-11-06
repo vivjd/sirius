@@ -17,6 +17,7 @@
 #include "operator/gpu_physical_ungrouped_aggregate.hpp"
 #include "duckdb/planner/expression/bound_reference_expression.hpp"
 #include "gpu_materialize.hpp"
+#include "helper/common.h"
 #include "log/logging.hpp"
 
 namespace duckdb {
@@ -301,7 +302,12 @@ GPUPhysicalUngroupedAggregate::Sink(GPUIntermediateRelation &input_relation) con
 
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-	SIRIUS_LOG_DEBUG("Ungrouped aggregate Sink time: {:.2f} ms", duration.count()/1000.0);
+    float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Ungrouped aggregate Sink time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
+	
   	return SinkResultType::FINISHED;
 }
   
@@ -316,8 +322,13 @@ GPUPhysicalUngroupedAggregate::GetData(GPUIntermediateRelation &output_relation)
 
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-	SIRIUS_LOG_DEBUG("Ungrouped aggregate GetData time: {:.2f} ms", duration.count()/1000.0);
-	return SourceResultType::FINISHED;
+    float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Ungrouped aggregate GetData time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
+	
+  	return SourceResultType::FINISHED;
 }
 
 void

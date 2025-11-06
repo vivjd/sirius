@@ -382,7 +382,11 @@ GPUPhysicalHashJoin::GetData(GPUIntermediateRelation &output_relation) const {
 
 	auto end = std::chrono::high_resolution_clock::now();
 	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-	SIRIUS_LOG_DEBUG("Hash Join GetData time: {:.2f} ms", duration.count()/1000.0);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Hash Join GetData time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
 
 	return SourceResultType::FINISHED;
 }
@@ -656,7 +660,11 @@ GPUPhysicalHashJoin::Sink(GPUIntermediateRelation &input_relation) const {
 
 	auto end = std::chrono::high_resolution_clock::now();
 	auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-	SIRIUS_LOG_DEBUG("Hash Join Sink time: {:.2f} ms", duration.count()/1000.0);
+	float duration_ms = duration.count()/1000.0;
+	SIRIUS_LOG_DEBUG("Hash Join Sink time: {:.2f} ms", duration_ms);
+	
+	// Add to kernel time (high-level GPU operator execution)
+	GPUTimingAccumulator::GetInstance().add_kernel_time(duration_ms);
 
     return SinkResultType::FINISHED;
 };
